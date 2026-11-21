@@ -1,5 +1,7 @@
 # NLP-ENGINE Analyzers
 
+[![PyPI: NLPPlus](https://img.shields.io/pypi/v/NLPPlus?label=PyPI%20NLPPlus&logo=pypi&logoColor=white)](https://pypi.org/project/NLPPlus/) [![npm: nlpplus](https://img.shields.io/npm/v/nlpplus?label=npm%20nlpplus&logo=npm)](https://www.npmjs.com/package/nlpplus)
+
 This repository contains the text analyzers that are bundled with the [NLP-ENGINE](https://github.com/VisualText/nlp-engine) and shipped alongside the [VisualText](https://github.com/VisualText/vscode-nlp) VSCode extension. Each analyzer is a self-contained NLP++ project — a sequence of passes, dictionaries, and knowledge base files — that demonstrates a different aspect of writing analyzers in NLP++.
 
 ## Repository Layout
