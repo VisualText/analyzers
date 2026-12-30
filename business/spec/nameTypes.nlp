@@ -9,9 +9,9 @@
 @PATH _ROOT _paragraph _sentence
 
 @POST
-	L("con") = N("names",1);
-	addstrval(L("con"),"type","person");
-	S("type") = "person";
+	L.con = N1.names;
+	addstrval(L.con,"type","person");
+	S.type = "person";
 	single();
 @RULES
 _name <-

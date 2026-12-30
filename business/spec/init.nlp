@@ -8,9 +8,9 @@
 
 @CODE
 
-G("parse") = getconcept(findroot(),"parse");
-G("verbs") = getconcept(findroot(),"verbs");
-G("caps") = getconcept(findroot(),"caps");
-G("names") = getconcept(findroot(),"names");
+G.parse = getconcept(findroot(),"parse");
+G.verbs = getconcept(findroot(),"verbs");
+G.caps = getconcept(findroot(),"caps");
+G.names = getconcept(findroot(),"names");
 
 @@CODE

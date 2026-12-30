@@ -9,7 +9,7 @@
 @PATH _ROOT _paragraph _sentence
 
 @POST
-	Conjunction(N(1));
+	Conjunction(N1);
 
 @RULES
 _xNIL <-

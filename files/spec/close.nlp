@@ -8,6 +8,6 @@
 
 @CODE
 
-closefile(G("file"));
+closefile(G.file);
 
 @@CODE

@@ -9,7 +9,7 @@
 @PATH _ROOT _paragraph _sentence
 
 @POST
-	pncopyvars(N(2));
+	pncopyvars(N2);
 	single();
 @RULES
 _for <-

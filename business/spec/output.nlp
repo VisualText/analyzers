@@ -8,14 +8,14 @@
 
 @CODE
 
-sortchilds(G("caps"));
-DisplayKB(G("caps"),2);
+sortchilds(G.caps);
+DisplayKB(G.caps,2);
 
-sortchilds(G("names"));
-DisplayKB(G("names"),2);
+sortchilds(G.names);
+DisplayKB(G.names,2);
 
-DisplayKB(G("parse"),2);
+DisplayKB(G.parse,2);
 
-DisplayKB(G("verbs"),2);
+DisplayKB(G.verbs,2);
 
 @@CODE

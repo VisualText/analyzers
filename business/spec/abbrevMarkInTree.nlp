@@ -9,9 +9,9 @@
 @PATH _ROOT _paragraph _sentence
 
 @POST
-	L("caps") = N("caps");
-	if (L("caps")) {
-		N("type") = strval(L("caps"),"type");
+	L.caps = N.caps;
+	if (L.caps) {
+		N.type = strval(L.caps,"type");
 	}
 
 @RULES

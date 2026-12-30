@@ -9,7 +9,7 @@
 @NODES _ROOT
 
 @POST
-G("file") << N("$text") << "\n";
+G.file << N.$text << "\n";
 
 @RULES
 _xNIL <-	

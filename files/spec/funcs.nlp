@@ -8,16 +8,16 @@
 
 @DECL
 
-FileNameNumbered(L("name"),L("zero count")) {
-	L("c") = 0;
-	L("stop") = L("zero count") - strlength(str(G("counter"))) + 1;
-	while (L("c") < L("stop")) {
-		L("zeroes") = L("zeroes") + "0";
-		L("c")++;
+FileNameNumbered(L.name,L."zero count") {
+	L.c = 0;
+	L.stop = L."zero count" - strlength(str(G.counter)) + 1;
+	while (L.c < L.stop) {
+		L.zeroes = L.zeroes + "0";
+		L.c++;
 	}
-	L("filename") = G("$apppath") + "/files/" + L("name") + L("zeroes") + str(G("counter")) + ".txt";
-	"debug.txt" << L("filename");
-	return L("filename");
+	L.filename = G.$apppath + "/files/" + L.name + L.zeroes + str(G.counter) + ".txt";
+	"debug.txt" << L.filename;
+	return L.filename;
 }
 
 @@DECL

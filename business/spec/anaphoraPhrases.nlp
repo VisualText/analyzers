@@ -9,7 +9,7 @@
 @PATH _ROOT _paragraph _sentence
 
 @POST
-	S("text") = N("$text",1);
+	S.text = N1.$text;
 	single();
 @RULES
 _anaphora <-
@@ -17,7 +17,7 @@ _anaphora <-
 	@@
 
 @POST
-	S("text") = N("$text",3);
+	S.text = N3.$text;
 	pncopyvars();
 	single();
 @RULES

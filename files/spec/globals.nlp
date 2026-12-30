@@ -8,11 +8,11 @@
 
 @CODE
 
-G("persist") = findconcept(findroot(),"persist");
-if (!G("persist")) G("persist") = makeconcept(findroot(),"persist");
+G.persist = findconcept(findroot(),"persist");
+if (!G.persist) G.persist = makeconcept(findroot(),"persist");
 
-G("counter") = IncrementCount(G("persist"),"count");
+G.counter = IncrementCount(G.persist,"count");
 
-G("file") = openfile(FileNameNumbered("outfile",5));
+G.file = openfile(FileNameNumbered("outfile",5));
 
 @@CODE

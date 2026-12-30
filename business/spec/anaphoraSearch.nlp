@@ -8,17 +8,17 @@
 
 @CODE
 
-L("sent") = down(G("parse"));
+L.sent = down(G.parse);
 
-while (L("sent")) {
-    L("con") = down(G("sent"));
-    while (L("con")) {
-        if (conceptname(L("con")) == "anaphora") {
+while (L.sent) {
+    L.con = down(G.sent);
+    while (L.con) {
+        if (conceptname(L.con) == "anaphora") {
         }
-        L("con") = next(L("con"));
+        L.con = next(L.con);
     }
     }
-    L("sent") = next(L("sent"));
+    L.sent = next(L.sent);
 }
 
 @@CODE

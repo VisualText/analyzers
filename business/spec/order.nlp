@@ -9,9 +9,9 @@
 @PATH _ROOT _paragraph _sentence
 
 @POST
-L("con") = AddOrder(N(1),X("sent",3));
-addstrval(L("con"),"text",N("$text"));
-pncopyvars(N(1),L("con"));
+L.con = AddOrder(N1,X3.sent);
+addstrval(L.con,"text",N.$text);
+pncopyvars(N1,L.con);
 
 @RULES
 _xNIL <-
