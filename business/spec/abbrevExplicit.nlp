@@ -13,7 +13,7 @@
 <3,3> vareq("type","abbrev");
 
 @POST
-S("abbrev") = N("$text",3);
+S.abbrev = N3.$text;
 single();
 
 @RULES

@@ -9,7 +9,7 @@
 @PATH _ROOT _paragraph _sentence
 
 @POST
-S("value") = num(N("value",1)) * num(N("numeric",2));
+S.value = num(N1.value) * num(N2.numeric);
 single();
 
 @RULES

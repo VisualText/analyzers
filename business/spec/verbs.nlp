@@ -8,6 +8,6 @@
 
 @CODE
 
-G("kb") = getconcept(findroot(),"kb");
+G.kb = getconcept(findroot(),"kb");
 
 @@CODE

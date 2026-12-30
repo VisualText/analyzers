@@ -9,8 +9,8 @@
 @PATH _ROOT _paragraph _sentence
 
 @POST
-	S("value") = N("value",1);
-	S("asset") = N("$text",2);
+	S.value = N1.value;
+	S.asset = N2.$text;
 	single();
 @RULES
 _money <-
@@ -19,7 +19,7 @@ _money <-
 	@@
 
 @POST
-	S("value") = num(N("$text",1)) * num(N("numeric",2));
+	S.value = num(N1.$text) * num(N2.numeric);
 	single();
 @RULES
 _money <-
@@ -29,7 +29,7 @@ _money <-
 	@@
 
 @POST
-	S("value") = N("value",1);
+	S.value = N1.value;
 	single();
 @RULES
 _money <-

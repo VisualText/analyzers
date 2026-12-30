@@ -9,10 +9,10 @@
 @PATH _ROOT _paragraph _sentence
 
 @POST
-	L("con") = N("names",1);
-	addstrval(L("con"),"type","company");
-	S("type") = "company";
-	pncopyvars(N(1));
+	L.con = N1.names;
+	addstrval(L.con,"type","company");
+	S.type = "company";
+	pncopyvars(N1);
 	single();
 @RULES
 _name <-

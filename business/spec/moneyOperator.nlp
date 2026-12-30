@@ -9,8 +9,8 @@
 @PATH _ROOT _paragraph _sentence
 
 @POST
-	pncopyvars(N(1));
-	pncopyvars(N(2));
+	pncopyvars(N1);
+	pncopyvars(N2);
 	single();
 	
 @RULES

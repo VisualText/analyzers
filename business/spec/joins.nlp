@@ -26,8 +26,8 @@ _paragraphSeparator <-
     @@
 
 @POST
-	L("tmp") = N("$text",2) + "." + N("$text",4);
-	S("value") = flt(L("tmp"));
+	L.tmp = N2.$text + "." + N4.$text;
+	S.value = flt(L.tmp);
 	single();
 @RULES		
 _money <-
@@ -38,7 +38,7 @@ _money <-
     @@
 
 @POST
-	S("value") = num(N("$text"));
+	S.value = num(N.$text);
 	single();
 @RULES		
 _money <-

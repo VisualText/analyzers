@@ -12,8 +12,8 @@
 	<1,1> var("conjoin");
 
 @POST
-	L("node") = group(1,1,pnname(N(1)));
-	pnmakevar(L("node"),"conjoined",1);
+	L.node = group(1,1,pnname(N1));
+	pnmakevar(L.node,"conjoined",1);
 
 @RULES
 _xNIL <-

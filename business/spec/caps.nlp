@@ -9,12 +9,12 @@
 @PATH _ROOT _paragraph _sentence
 
 @POST
-	L("con") = getconcept(G("caps"),N("$text"));
-	S("caps") = L("con");
-	AddUniqueStr(L("con"),"type","full");
+	L.con = getconcept(G.caps,N.$text);
+	S.caps = L.con;
+	AddUniqueStr(L.con,"type","full");
 	
-	L("con") = getconcept(G("names"),N("$text"));
-	S("names") = L("con");
+	L.con = getconcept(G.names,N.$text);
+	S.names = L.con;
 
 	single();
 @RULES
@@ -25,9 +25,9 @@ _name <-
 @PRE
 <1,1> uppercase();
 @POST
-	L("con") = getconcept(G("caps"),N("$text"));
-	S("caps") = L("con");
-	AddUniqueStr(L("con"),"type","abbrev");
+	L.con = getconcept(G.caps,N.$text);
+	S.caps = L.con;
+	AddUniqueStr(L.con,"type","abbrev");
 	single();
 @RULES
 _name <-
