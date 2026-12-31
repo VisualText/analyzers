@@ -1,6 +1,6 @@
 # Install at: VisualText/analyzers  ->  .github/workflows/parse-en-us.yml
 #
-# Pull the parse-en-us submodule, version-bump, tag, release. The release asset
+# Pull the analyzer submodules, version-bump, tag, release. The release asset
 # is built and attached IN THIS JOB on purpose: a release created with the
 # default GITHUB_TOKEN does NOT fire the `release: created` event, so the
 # separate Attach-Released-Assets workflow (analyzer.yml) would never run for an
@@ -10,14 +10,23 @@
 #   - workflow_dispatch        : run by hand, pick the bump type
 #   - repository_dispatch      : fired by parse-en-us/dispatch-update-parse-en-us.yml
 #                                (event-type parse-en-us-release); bump defaults to patch
+#   - schedule                 : weekly, for nlp-tutorials and nlpfix-analyzers only.
+#                                They have no releases of their own to ping from, and
+#                                1.9.13 still shipped their old versions because nobody
+#                                moved them by hand. parse-en-us is left alone here: it
+#                                is taken when it releases.
+#
+# The first two take all three submodules. However many moved, there is one
+# release; when none did, there is none.
 #
 # When the pointer moves, this also pings nlp-engine (event analyzers-release)
-# so the chain continues. That ping needs the shared `CLASSIC_PAT` secret.
+# so the chain continues, and nlp-studio, whose own trigger (notify-studio.yml)
+# hangs off analyzer.yml and so does not see these releases either. Both pings
+# need the shared `CLASSIC_PAT` secret.
 #
-# To track the other submodules too (nlp-tutorials, nlpfix-analyzers), copy
-# this file and change the SUBMODULE path below.
+# The file keeps its old name: other repos' comments and docs refer to it.
 
-name: Update parse-en-us and release
+name: Update submodules and release
 
 on:
   workflow_dispatch:
@@ -33,12 +42,19 @@ on:
           - major
   repository_dispatch:
     types: [parse-en-us-release]    # ping sent by parse-en-us/dispatch-update-parse-en-us.yml
+  schedule:
+    - cron: '17 9 * * 1'            # Mondays, 09:17 UTC
 
 permissions:
   contents: write
 
+# Two runs at once would compute the same next version.
+concurrency:
+  group: update-submodules
+  cancel-in-progress: false
+
 env:
-  SUBMODULE: parse-en-us
+  SUBMODULES: ${{ github.event_name == 'schedule' && 'nlp-tutorials nlpfix-analyzers' || 'parse-en-us nlp-tutorials nlpfix-analyzers' }}
 
 jobs:
   update-and-release:
@@ -50,29 +66,40 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Pull latest ${{ env.SUBMODULE }}
+      - name: Pull latest submodules
         id: update
         run: |
-          git -C "$SUBMODULE" fetch origin
-          DEFAULT_BRANCH=$(git -C "$SUBMODULE" remote show origin | awk '/HEAD branch/ {print $NF}')
-          OLD_SHA=$(git -C "$SUBMODULE" rev-parse --short HEAD)
-          git -C "$SUBMODULE" checkout "$DEFAULT_BRANCH"
-          git -C "$SUBMODULE" pull origin "$DEFAULT_BRANCH"
-          NEW_SHA=$(git -C "$SUBMODULE" rev-parse --short HEAD)
-          echo "old_sha=$OLD_SHA" >> "$GITHUB_OUTPUT"
-          echo "new_sha=$NEW_SHA" >> "$GITHUB_OUTPUT"
-          if [ "$OLD_SHA" = "$NEW_SHA" ]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
+          set -euo pipefail
+          MOVED=""
+          : > "$RUNNER_TEMP/notes.md"
+          for SUB in $SUBMODULES; do
+            git -C "$SUB" fetch origin
+            BRANCH=$(git -C "$SUB" remote show origin | awk '/HEAD branch/ {print $NF}')
+            OLD=$(git -C "$SUB" rev-parse --short HEAD)
+            git -C "$SUB" checkout --detach "origin/$BRANCH"
+            NEW=$(git -C "$SUB" rev-parse --short HEAD)
+            if [ "$OLD" = "$NEW" ]; then
+              echo "$SUB: already up to date ($OLD)"
+              continue
+            fi
+            echo "$SUB: $OLD -> $NEW"
+            git add "$SUB"
+            MOVED="${MOVED:+$MOVED, }$SUB ($OLD -> $NEW)"
+            echo "- $SUB updated from \`$OLD\` to \`$NEW\`" >> "$RUNNER_TEMP/notes.md"
+          done
+          echo "moved=$MOVED" >> "$GITHUB_OUTPUT"
+          if [ -n "$MOVED" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Compute next version
         if: steps.update.outputs.changed == 'true'
         id: version
         run: |
-          # workflow_dispatch supplies inputs.bump; repository_dispatch does not,
-          # so default to patch on a ping.
+          # Only workflow_dispatch supplies inputs.bump: default to patch on a
+          # ping or on the schedule.
           BUMP="${{ github.event.inputs.bump }}"; BUMP="${BUMP:-patch}"
           LATEST=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1)
           LATEST=${LATEST:-v0.0.0}
@@ -92,8 +119,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$SUBMODULE"
-          git commit -m "${{ steps.version.outputs.tag }} ${SUBMODULE} updated (${{ steps.update.outputs.old_sha }} -> ${{ steps.update.outputs.new_sha }})"
+          git commit -m "${{ steps.version.outputs.tag }} updated ${{ steps.update.outputs.moved }}"
           git tag "${{ steps.version.outputs.tag }}"
           git push
           git push origin "${{ steps.version.outputs.tag }}"
@@ -114,10 +140,7 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           name: ${{ steps.version.outputs.tag }}
           files: analyzers.zip
-          body: |
-            ${{ env.SUBMODULE }} updated
-
-            Submodule bumped from `${{ steps.update.outputs.old_sha }}` to `${{ steps.update.outputs.new_sha }}`.
+          body_path: ${{ runner.temp }}/notes.md
 
       # Continue the chain: tell nlp-engine that analyzers moved.
       - name: Notify nlp-engine of analyzers update
@@ -130,6 +153,16 @@ jobs:
           client-payload: '{"tag_name": "${{ steps.version.outputs.tag }}"}'
         continue-on-error: true
 
+      - name: Notify nlp-studio of analyzers update
+        if: steps.update.outputs.changed == 'true'
+        uses: peter-evans/repository-dispatch@v2
+        with:
+          token: ${{ secrets.CLASSIC_PAT }}
+          repository: VisualText/nlp-studio
+          event-type: upstream-release
+          client-payload: '{"source": "analyzers", "tag": "${{ steps.version.outputs.tag }}"}'
+        continue-on-error: true
+
       - name: Nothing to do
         if: steps.update.outputs.changed == 'false'
-        run: echo "${SUBMODULE} already up to date — no release, no downstream ping."
+        run: echo "Submodules already up to date — no release, no downstream ping."
